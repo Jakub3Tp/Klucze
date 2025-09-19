@@ -1,7 +1,8 @@
 import sys
 from pyexpat.errors import messages
 
-from PyQt6.QtWidgets import QDialog, QApplication, QMessageBox
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QDialog, QApplication, QMessageBox, QFileDialog
 
 from layout import Ui_Dialog
 
@@ -12,6 +13,7 @@ class MyForm(QDialog):
         self.ui = Ui_Dialog()
         self.ui.setupUi(self)
         self.ui.checkButton.clicked.connect(self.check_button)
+        self.ui.readButton.clicked.connect(self.read_button)
         self.show()
 
     def check_key(self, key):
@@ -44,6 +46,23 @@ class MyForm(QDialog):
             message = QMessageBox()
             message.setText("Klucz nieprawidłowy")
             message.exec()
+
+    def read_button(self):
+        path, _ = QFileDialog.getOpenFileName(self, 'Wczytaj klucze', '.')
+        with open(path, 'r') as file:
+            text = file.read()
+        text = text.split("\n")
+        #self.ui.listWidget.addItems(text)
+        for line in text:
+            self.ui.listWidget.addItem(line)
+            try:
+                result = self.check_key(line)
+            except Exception as e:
+                result = False
+            if result:
+                self.ui.listWidget.item(self.ui.listWidget.count() - 1).setBackground(QColor("#00FF00"))
+            else:
+                self.ui.listWidget.item(self.ui.listWidget.count() - 1).setBackground(QColor("#FF0000"))
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
